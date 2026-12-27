@@ -1,7 +1,7 @@
 const validator = require('validator')
 
 const validateEmail = (req, res, next) => {
-    const {email, password} = req.body || {}
+    const {email, password, device} = req.body || {}
 
     if (typeof email !== 'string') {
       return res.status(400).json({message: 'invalid email or password'})
@@ -20,7 +20,8 @@ const validateEmail = (req, res, next) => {
   
     req.validatedData = {
         email: normalized,
-        password: password
+        password: password,
+        device: (typeof device === 'string' && device.trim()) || req.headers['user-agent'] || 'unknown'
     }
     next()
   }
