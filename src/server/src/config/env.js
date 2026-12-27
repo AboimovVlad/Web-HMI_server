@@ -21,7 +21,7 @@ const env = {
   mqttClientId: process.env.MQTT_CLIENT_ID,
   mqttTopicPrefix: process.env.MQTT_TOPIC_PREFIX,
   secretAcces: process.env.SESIONACCES,
-  sesionRefresh: process.env.SESIONREFRESH,
+  secretRefresh: process.env.SESIONREFRESH,
 }
 
 module.exports = { env }
