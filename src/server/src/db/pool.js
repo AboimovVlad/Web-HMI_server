@@ -2,13 +2,15 @@ const pg = require('pg')
 const { env } = require('../config/env')
 
 const { Pool } = pg
+const url = new URL(env.databaseUrl)
 
 const pool = new Pool({
-    connectionString: env.databaseUrl,
+  host: url.hostname === 'localhost' ? '127.0.0.1' : url.hostname,
+  port: Number(url.port || 5432),
+  user: decodeURIComponent(url.username),
+  password: decodeURIComponent(url.password),
+  database: url.pathname.slice(1),
 })
 
-pool.on('error', (err) => {
-    console.error('Unexpected PostgreSQL pool error:', err)
-})
 
 module.exports = pool

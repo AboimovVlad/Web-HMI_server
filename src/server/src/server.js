@@ -1,13 +1,20 @@
 const http = require('http')
+const { Server } = require('socket.io')
 const { createApp } = require('./app.js')
 const { env } = require('./config/env.js')
 
 async function start() {
-  const app = createApp()
+  const app = await createApp()
   const server = http.createServer(app)
 
-  // Коли дійдеш до сокетів: const io = new Server(server, { ... })
-  // Коли дійдеш до брокера: const mqttClient = ...
+  const io = new Server(server, {
+    cors: {
+      origin: env.clientUrl,
+      credentials: true,
+    },
+  })
+
+  // тут пізніше підключиш MQTT та емітер подій для io
 
   server.listen(env.port, () => {
     console.log(`Server listening on http://localhost:${env.port}`)
@@ -15,6 +22,7 @@ async function start() {
 
   async function shutdown(signal) {
     console.log(`Received ${signal}, shutting down...`)
+    io.close()
     server.close(async () => {
       // тут пізніше закриєш pgPool та mqttClient
       process.exit(0)
