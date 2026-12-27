@@ -8,5 +8,7 @@ const selectUserByEmail = async (email) => {
         [email]
     )
 
-    return rows
+    return rows[0]
 }
+
+module.exports = selectUserByEmail
