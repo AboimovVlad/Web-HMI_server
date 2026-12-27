@@ -22,8 +22,11 @@ const createUser = async (userName, role) => {
     const userDTO = new UserDTO(userData)
 
     return {
-        email: userDTO.email,
-        customPassword
+        user: userDTO,
+        dataForUser: {
+            email: userDTO.email,
+            customPassword
+        }
     }
 }
 

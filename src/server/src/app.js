@@ -3,6 +3,7 @@ const cors = require('cors')
 const helmet = require('helmet')
 const { env } = require('./config/env.js')
 const router = require('./routes/index.router.js')
+const cookieParser = require('cookie-parser')
 
 async function createApp() {
   const app = express()
@@ -28,8 +29,9 @@ async function createApp() {
       credentials: true,
     })
   )
-
+  app.use(cookieParser())
   app.use(express.json({ limit: '100kb' }))
+  
   app.use(router)
 
   app.use((err, _req, res, _next) => {

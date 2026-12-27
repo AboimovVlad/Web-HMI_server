@@ -7,6 +7,8 @@ const deleteUser = async (id) => {
          RETURNING *`,
         [id]
     )
+
+    return rows[0]
 }
 
 module.exports = deleteUser

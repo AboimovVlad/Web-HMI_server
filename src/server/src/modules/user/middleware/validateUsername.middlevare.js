@@ -1,17 +1,16 @@
 const ALLOWED_ROLES = ['admin', 'operator']
 
 const validateUsername = (req, res, next) => {
-    const source = req.body && Object.keys(req.body).length > 0 ? req.body : req.params
-    const { username, role } = source || {}
+    const { userName, role } = req.body || {}
 
-    if (typeof username !== 'string') {
+    if (typeof userName !== 'string') {
         return res.status(400).json({
             error: 'validation_error',
             message: 'Имя пользователя должно быть строкой'
         })
     }
 
-    const trimmedName = username.trim()
+    const trimmedName = userName.trim()
 
     const latinRegex = /^[A-Za-z\s]{2,50}$/
     if (!latinRegex.test(trimmedName)) {

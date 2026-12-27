@@ -4,11 +4,11 @@ const handleCreate = async (req, res, next) => {
     try {
         const { userName, role} =  req.validatedUser
 
-        const { email, customPassword } = await createUser(userName, role)
+        const { user, dataForUser } = await createUser(userName, role)
 
         return res.status(200).json({
-            email: email,
-            secretPassword: customPassword
+            user: user,
+            dataForUser: dataForUser
         })
     } catch (err) {
         next(err)
