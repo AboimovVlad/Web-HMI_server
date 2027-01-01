@@ -1,4 +1,4 @@
-const tokenService = require('../../tokens/token.service')
+const tokenService = require('../../modules/tokens/token.service')
 
 const checkAuth = (req, res, next) => {
     try {

@@ -13,17 +13,21 @@ CREATE TABLE refresh_tokens (
   device_info TEXT NOT NULL
 );
 
-CREATE TABLE components (
-  code TEXT PRIMARY KEY, -- CONV_1..5, FLAP_1..2, CHUTE_1..2
-  name TEXT NOT NULL,
-  kind TEXT NOT NULL CHECK (kind IN ('conveyor', 'flap', 'chute')),
-  initial_state JSONB NOT NULL DEFAULT '{}'::jsonb
-);
-
-CREATE TABLE activity_logs (
+CREATE TABLE IF NOT EXISTS activity_logs (
   id BIGSERIAL PRIMARY KEY,
-  component_code TEXT REFERENCES components(code) ON DELETE SET NULL,
-  status TEXT NOT NULL CHECK (status IN ('event', 'error', 'resolved')),
+  status TEXT NOT NULL CHECK (status IN ('event', 'fault')),
   message TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at
+  ON activity_logs (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS controller_state (
+  controller_id TEXT PRIMARY KEY,
+  control_mode TEXT NOT NULL DEFAULT 'AUTO' CHECK (control_mode IN ('AUTO', 'MANUAL')),
+  sleep_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  ramp_duration_ms INTEGER NOT NULL DEFAULT 3000 CHECK (ramp_duration_ms >= 0),
+  last_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

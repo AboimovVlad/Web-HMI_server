@@ -1,5 +1,5 @@
 const checkAdmin = require('../../shared/middlewares/checkRole.middleware');
-const checkAuth = require('./middleware/checkAuth.middleware');
+const checkAuth = require('../../shared/middlewares/checkAuth.middleware');
 const validateUsername = require('./middleware/validateUsername.middlevare');
 const { handleCreate, handleGetAll, handleUpdate, handleDelete } = require('./user.controller');
 

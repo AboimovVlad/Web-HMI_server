@@ -2,6 +2,7 @@ const http = require('http')
 const { Server } = require('socket.io')
 const { createApp } = require('./app.js')
 const { env } = require('./config/env.js')
+const { sendState, sendAvailability, sendActivityLog } = require("../src/modules/conveyor/conveyor.controllers.ws.js")
 
 async function start() {
   const app = await createApp()
@@ -13,8 +14,13 @@ async function start() {
       credentials: true,
     },
   })
-
-  // тут пізніше підключиш MQTT та емітер подій для io
+  
+  registerMqttRouter({
+    onState: (payload) => sendState(payload, io),
+    onAvailability: (status) => sendAvailability(status, io),
+    onActivityLog: (entry) => sendActivityLog(entry, io),
+  })
+  
 
   server.listen(env.port, () => {
     console.log(`Server listening on http://localhost:${env.port}`)
@@ -24,7 +30,16 @@ async function start() {
     console.log(`Received ${signal}, shutting down...`)
     io.close()
     server.close(async () => {
-      // тут пізніше закриєш pgPool та mqttClient
+      try {
+        const mqttClient = getMqttClient()
+        await mqttClient.endAsync()
+      } catch {}
+    
+      try {
+        await pool.end()
+      } catch (err) {
+        console.error('[DB] pool close error:', err.message)
+      }
       process.exit(0)
     })
   }
